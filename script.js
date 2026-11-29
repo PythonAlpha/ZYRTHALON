@@ -1,198 +1,104 @@
 (() => {
   'use strict';
+  const MAIN_URL = 'https://infiniteprofile.github.io/ZYRTHALON/';
+  const BATCH_SIZE = 24;
+  const state = { mode: 0, target: 0n, completed: 0n, round: 1n, nextId: 1n, direct: false, loading: false };
+  const $ = (id) => document.getElementById(id);
+  const intro = $('intro'), experience = $('experience'), stream = $('buttonStream'), sentinel = $('streamSentinel');
+  const choices = document.querySelectorAll('.choice');
 
-  const choicePanel = document.getElementById('choicePanel');
-  const sessionPanel = document.getElementById('sessionPanel');
-  let likeButton = document.getElementById('likeButton');
-  const changeChoice = document.getElementById('changeChoice');
-  const roundState = document.getElementById('roundState');
-  const sessionTitle = document.getElementById('sessionTitle');
-  const progressCaption = document.getElementById('progressCaption');
-  const progressValue = document.getElementById('progressValue');
-  const progressTrack = document.getElementById('progressTrack');
-  const progressFill = document.getElementById('progressFill');
-  const progressHint = document.getElementById('progressHint');
-  const roundSizeLabel = document.getElementById('roundSizeLabel');
-  const nextStepLabel = document.getElementById('nextStepLabel');
-  const stageNote = document.getElementById('stageNote');
-  const historyList = document.getElementById('historyList');
-  const totalCount = document.getElementById('totalCount');
-
-  const numberFormat = new Intl.NumberFormat('en-US');
-
-  let roundSize = 10n;
-  let roundNumber = 1n;
-  let completedInRound = 0n;
-  let totalPresses = 0n;
-  let roundIsComplete = false;
-  let currentHistoryGrid = null;
-  let currentRoundCard = null;
-
-  function formatBigInt(value) {
-    return numberFormat.format(value);
+  function formatBig(value) { return value.toLocaleString('en-US'); }
+  function createButton(id) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'like-button';
+    button.dataset.id = id.toString();
+    button.innerHTML = '<span class="like-left"><span class="heart" aria-hidden="true">♥</span><span class="like-text">LIKE</span></span><span class="button-index">#' + formatBig(id) + '</span>';
+    if (state.direct) {
+      button.setAttribute('aria-label', 'Open the ZYRTHALON main website');
+    } else {
+      button.addEventListener('click', () => completeClick(button));
+    }
+    return button;
   }
-
-  function createRoundHistory(round) {
-    const card = document.createElement('section');
-    card.className = 'round-history';
-    card.setAttribute('aria-label', `Round ${round.toString()} button history`);
-
-    const heading = document.createElement('div');
-    heading.className = 'round-history-head';
-
-    const title = document.createElement('span');
-    title.textContent = `ROUND ${formatBigInt(round)}`;
-
-    const count = document.createElement('span');
-    count.className = 'round-history-count';
-    count.textContent = `0 / ${formatBigInt(roundSize)}`;
-
-    heading.append(title, count);
-
-    const grid = document.createElement('div');
-    grid.className = 'history-grid';
-
-    card.append(heading, grid);
-    historyList.appendChild(card);
-
-    currentRoundCard = card;
-    currentHistoryGrid = grid;
-    return { card, count };
+  function appendBatch() {
+    if (state.loading) return;
+    state.loading = true;
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < BATCH_SIZE; i++) {
+      fragment.appendChild(createButton(state.nextId));
+      state.nextId++;
+    }
+    stream.appendChild(fragment);
+    $('loadedCount').textContent = formatBig(state.nextId - 1n).padStart(3, '0');
+    state.loading = false;
   }
-
-  let currentRoundCount = null;
-
+  function completeClick(button) {
+    if (button.disabled || state.direct) return;
+    button.disabled = true;
+    button.classList.add('used');
+    button.querySelector('.like-text').textContent = 'LIKED';
+    state.completed++;
+    updateProgress();
+    if (state.completed >= state.target) {
+      state.round++;
+      state.completed = 0n;
+      updateRound();
+      const notice = document.createElement('div');
+      notice.className = 'round-notice';
+      notice.textContent = 'ROUND COMPLETE · ROUND ' + formatBig(state.round) + ' BEGINS';
+      stream.insertBefore(notice, stream.firstChild);
+      window.setTimeout(() => notice.remove(), 2200);
+    }
+  }
   function updateProgress() {
-    const percent = Number(completedInRound) / Number(roundSize) * 100;
-    const roundedPercent = Math.max(0, Math.min(100, percent));
-
-    progressFill.style.width = `${roundedPercent}%`;
-    progressTrack.setAttribute('aria-valuenow', String(Math.round(roundedPercent)));
-    progressValue.textContent = `${formatBigInt(completedInRound)} / ${formatBigInt(roundSize)}`;
-    progressHint.textContent = `${Math.round(roundedPercent)}% completed`;
-    progressCaption.textContent = roundIsComplete
-      ? `ROUND ${formatBigInt(roundNumber)} COMPLETE`
-      : `ROUND ${formatBigInt(roundNumber)} PROGRESS`;
-    roundState.textContent = roundIsComplete
-      ? `ROUND ${formatBigInt(roundNumber)} COMPLETE`
-      : `ROUND ${formatBigInt(roundNumber)}`;
-    sessionTitle.textContent = roundIsComplete
-      ? 'Another round is ready.'
-      : 'Your sequence is active.';
-    if (currentRoundCount) {
-      currentRoundCount.textContent = `${formatBigInt(completedInRound)} / ${formatBigInt(roundSize)}`;
-    }
-    totalCount.textContent = `${formatBigInt(totalPresses)} PRESSES`;
+    const pct = Number((state.completed * 10000n) / state.target) / 100;
+    $('progressCount').textContent = formatBig(state.completed);
+    $('progressFill').style.width = Math.min(100, pct) + '%';
+    $('progressBar').setAttribute('aria-valuenow', String(state.completed));
   }
-
-  function updateNextButton() {
-    const displayRound = roundIsComplete ? roundNumber + 1n : roundNumber;
-    const displayStep = roundIsComplete ? 1n : completedInRound + 1n;
-    nextStepLabel.textContent = `ROUND ${formatBigInt(displayRound)} · STEP ${formatBigInt(displayStep)}`;
-    stageNote.textContent = roundIsComplete
-      ? `Round ${formatBigInt(roundNumber)} is complete. Press again to begin the next round.`
-      : 'Press once. Your next button will appear.';
-    likeButton.setAttribute('aria-label', `Like and reveal round ${displayRound.toString()}, step ${displayStep.toString()}`);
-  }
-
-  function startSequence(size) {
-    roundSize = BigInt(size);
-    roundNumber = 1n;
-    completedInRound = 0n;
-    totalPresses = 0n;
-    roundIsComplete = false;
-    currentHistoryGrid = null;
-    currentRoundCard = null;
-    currentRoundCount = null;
-
-    historyList.replaceChildren();
-    choicePanel.hidden = true;
-    sessionPanel.hidden = false;
-    roundSizeLabel.textContent = `${formatBigInt(roundSize)} PRESSES PER ROUND`;
-    createRoundHistory(roundNumber);
-    currentRoundCount = currentRoundCard.querySelector('.round-history-count');
+  function updateRound() {
+    $('round').textContent = formatBig(state.round);
     updateProgress();
-    updateNextButton();
   }
-
-  function addCompletedButton(round, step) {
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = 'history-button';
-    item.disabled = true;
-    item.setAttribute('aria-label', `Completed like button, round ${round.toString()}, step ${step.toString()}`);
-
-    const label = document.createElement('span');
-    label.className = 'history-button-label';
-    label.textContent = 'LIKED';
-
-    const meta = document.createElement('span');
-    meta.className = 'history-button-step';
-    meta.textContent = `#${formatBigInt(step)}`;
-
-    const heart = document.createElement('span');
-    heart.className = 'history-heart';
-    heart.setAttribute('aria-hidden', 'true');
-    heart.textContent = '♥';
-
-    item.append(heart, label, meta);
-    currentHistoryGrid.appendChild(item);
+  function startMode(mode) {
+    state.mode = mode;
+    state.target = BigInt(mode);
+    state.completed = 0n;
+    state.round = 1n;
+    state.nextId = 1n;
+    state.direct = mode === 1;
+    stream.replaceChildren();
+    intro.hidden = true;
+    experience.hidden = false;
+    experience.classList.toggle('direct-mode', state.direct);
+    $('modeHeading').textContent = state.direct ? 'DIRECT LINK' : mode === 10 ? 'TEN CLICKS' : mode === 100 ? 'HUNDRED CLICKS' : 'THOUSAND CLICKS';
+    $('progressWrap').hidden = state.direct;
+    $('progressTarget').textContent = formatBig(state.target);
+    $('progressBar').setAttribute('aria-valuemax', String(mode));
+    $('feedLabel').textContent = state.direct ? 'INFINITE DIRECT LINKS' : 'INFINITE BUTTON STREAM';
+    $('streamNote').textContent = state.direct ? 'EVERY BUTTON OPENS THE MAIN ZYRTHALON WEBSITE' : 'SCROLL TO REVEAL MORE · THE STREAM NEVER ENDS';
+    updateRound();
+    appendBatch();
+    appendBatch();
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
-
-  function completeCurrentRound() {
-    roundIsComplete = true;
-    const banner = document.createElement('div');
-    banner.className = 'round-complete';
-    banner.textContent = `ROUND ${formatBigInt(roundNumber)} COMPLETE — THE NEXT ROUND IS READY`;
-    historyList.appendChild(banner);
-  }
-
-  function revealNextButton() {
-    const previousButton = likeButton;
-    const keepFocus = document.activeElement === previousButton;
-    const nextButton = previousButton.cloneNode(true);
-    nextButton.classList.remove('next-arrival');
-    previousButton.replaceWith(nextButton);
-    likeButton = nextButton;
-    likeButton.addEventListener('click', handleLike);
-    likeButton.classList.add('next-arrival');
-    if (keepFocus) likeButton.focus({ preventScroll: true });
-  }
-
-  function handleLike() {
-    if (roundIsComplete) {
-      roundNumber += 1n;
-      completedInRound = 0n;
-      roundIsComplete = false;
-      createRoundHistory(roundNumber);
-      currentRoundCount = currentRoundCard.querySelector('.round-history-count');
-    }
-
-    const pressedRound = roundNumber;
-    const pressedStep = completedInRound + 1n;
-
-    addCompletedButton(pressedRound, pressedStep);
-    completedInRound += 1n;
-    totalPresses += 1n;
-
-    if (completedInRound === roundSize) {
-      completeCurrentRound();
-    }
-
-    updateProgress();
-    revealNextButton();
-    updateNextButton();
-  }
-
-  document.querySelectorAll('[data-round]').forEach((button) => {
-    button.addEventListener('click', () => startSequence(button.dataset.round));
+  choices.forEach((choice) => choice.addEventListener('click', () => startMode(Number(choice.dataset.mode))));
+  $('back').addEventListener('click', () => {
+    experience.hidden = true;
+    intro.hidden = false;
+    stream.replaceChildren();
+    state.mode = 0;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
-
-  likeButton.addEventListener('click', handleLike);
-
-  changeChoice.addEventListener('click', () => {
-    sessionPanel.hidden = true;
-    choicePanel.hidden = false;
-    historyList.replaceChildren();
+  const observer = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+    if (entries.some(entry => entry.isIntersecting) && !experience.hidden) appendBatch();
+  }, { rootMargin: '900px 0px' }) : null;
+  if (observer) observer.observe(sentinel);
+  else window.addEventListener('scroll', () => {
+    if (!experience.hidden && sentinel.getBoundingClientRect().top < window.innerHeight + 900) appendBatch();
+  }, { passive: true });
+  stream.addEventListener('click', (event) => {
+    if (state.direct && event.target.closest('.like-button')) window.location.assign(MAIN_URL);
   });
 })();

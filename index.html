@@ -1,110 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#050507">
-  <meta name="description" content="ZYRTHALON — an endless sequence of like buttons, one press at a time.">
-  <title>ZYRTHALON — Infinite Button Universe</title>
-  <link rel="icon" type="image/svg+xml" href="zyrthalon.svg">
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050507">
+<meta name="description" content="ZYRTHALON — an endless chain of crimson like buttons.">
+<title>ZYRTHALON — Infinite Button Universe</title>
+<link rel="icon" href="zyrthalon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="cosmos" aria-hidden="true"></div>
-
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="./" aria-label="ZYRTHALON home">
-        <img src="zyrthalon.svg" alt="" width="24" height="24">
-        <span>ZYRTHALON</span>
-      </a>
-      <div class="header-status"><span class="live-dot" aria-hidden="true"></span><span>INFINITE SEQUENCE</span></div>
+<div class="cosmos" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="ZYRTHALON home"><img src="zyrthalon.svg" alt="" width="30" height="30"><span>ZYRTHALON</span></a>
+  <div class="live"><i></i> INFINITE SYSTEM ONLINE</div>
+</header>
+<main id="top">
+  <section class="intro" id="intro">
+    <div class="eyebrow"><span></span> THE INFINITE BUTTON UNIVERSE</div>
+    <h1>ONE CLICK.<br><em>INFINITE</em> POSSIBILITIES.</h1>
+    <p>Choose your sequence. Enter the chain. There is no final button.</p>
+    <div class="choice-label">SELECT YOUR MODE</div>
+    <div class="choices" role="group" aria-label="Choose button mode">
+      <button class="choice" data-mode="1"><b>01</b><span class="choice-number">1</span><span class="choice-caption">DIRECT LINK</span><small>Every button opens ZYRTHALON</small></button>
+      <button class="choice" data-mode="10"><b>02</b><span class="choice-number">10</span><span class="choice-caption">TEN CLICKS</span><small>Complete 10 clicks per round</small></button>
+      <button class="choice" data-mode="100"><b>03</b><span class="choice-number">100</span><span class="choice-caption">HUNDRED CLICKS</span><small>Complete 100 clicks per round</small></button>
+      <button class="choice" data-mode="1000"><b>04</b><span class="choice-number">1,000</span><span class="choice-caption">THOUSAND CLICKS</span><small>Complete 1,000 clicks per round</small></button>
     </div>
-  </header>
+  </section>
 
-  <main class="main-shell" id="main">
-    <section class="intro" aria-labelledby="pageTitle">
-      <p class="eyebrow">ONE PRESS. ANOTHER WORLD.</p>
-      <h1 id="pageTitle">The button <span>never ends.</span></h1>
-      <p class="intro-copy">Choose how many presses make a round. Complete it, and the next round begins automatically. There is no final button.</p>
-    </section>
-
-    <section class="choice-panel" id="choicePanel" aria-labelledby="choiceTitle">
-      <div class="panel-heading">
-        <p class="eyebrow">SELECT YOUR CYCLE</p>
-        <h2 id="choiceTitle">How long is each round?</h2>
-        <p>Choose a round size. Every press creates the next button.</p>
-      </div>
-      <div class="choice-grid">
-        <button class="choice-card" type="button" data-round="10">
-          <span class="choice-number">10</span>
-          <span class="choice-name">TEN STEPS</span>
-          <span class="choice-detail">Quick cycle</span>
-          <span class="choice-arrow" aria-hidden="true">↗</span>
-        </button>
-        <button class="choice-card" type="button" data-round="100">
-          <span class="choice-number">100</span>
-          <span class="choice-name">ONE HUNDRED</span>
-          <span class="choice-detail">Long cycle</span>
-          <span class="choice-arrow" aria-hidden="true">↗</span>
-        </button>
-        <button class="choice-card" type="button" data-round="1000">
-          <span class="choice-number">1,000</span>
-          <span class="choice-name">ONE THOUSAND</span>
-          <span class="choice-detail">Extended cycle</span>
-          <span class="choice-arrow" aria-hidden="true">↗</span>
-        </button>
-      </div>
-    </section>
-
-    <section class="session-panel" id="sessionPanel" hidden aria-labelledby="sessionTitle">
-      <div class="session-topline">
-        <div>
-          <p class="eyebrow" id="roundState">ROUND 1</p>
-          <h2 id="sessionTitle">Your sequence is active.</h2>
-        </div>
-        <button class="change-choice" id="changeChoice" type="button">Change cycle</button>
-      </div>
-
-      <div class="progress-card">
-        <div class="progress-info">
-          <span class="progress-caption" id="progressCaption">ROUND 1 PROGRESS</span>
-          <strong id="progressValue">0 / 10</strong>
-        </div>
-        <div class="progress-track" id="progressTrack" role="progressbar" aria-label="Current round progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <span class="progress-fill" id="progressFill"></span>
-        </div>
-        <div class="progress-foot">
-          <span id="progressHint">0% completed</span>
-          <span id="roundSizeLabel">10 PRESSES PER ROUND</span>
-        </div>
-      </div>
-
-      <div class="active-stage">
-        <div class="stage-orbit orbit-one" aria-hidden="true"></div>
-        <div class="stage-orbit orbit-two" aria-hidden="true"></div>
-        <p class="stage-kicker" id="nextStepLabel">ROUND 1 <span>·</span> STEP 1</p>
-        <button class="like-button" id="likeButton" type="button" aria-label="Like and reveal the next button">
-          <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.9a5.5 5.5 0 0 0-7.8 0L12 5.9l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.3 1-1a5.5 5.5 0 0 0 0-7.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>LIKE</span>
-        </button>
-        <p class="stage-note" id="stageNote">Press once. Your next button will appear.</p>
-      </div>
-
-      <div class="history-heading">
-        <div>
-          <p class="eyebrow">YOUR TRAIL</p>
-          <h3>Button history</h3>
-        </div>
-        <span class="total-count" id="totalCount">0 PRESSES</span>
-      </div>
-      <div class="history-list" id="historyList" aria-live="polite"></div>
-      <p class="infinite-note">NO FINAL STEP <span aria-hidden="true">·</span> THE NEXT BUTTON IS ALWAYS AHEAD</p>
-    </section>
-
-    <p class="footer-mark">ZYRTHALON <span>／</span> INFINITE BY DESIGN</p>
-  </main>
-
-  <script src="script.js"></script>
+  <section class="experience" id="experience" hidden>
+    <div class="experience-head">
+      <button class="back" id="back" type="button" aria-label="Choose another mode">← <span>MODES</span></button>
+      <div class="mode-title"><span class="eyebrow">ACTIVE SEQUENCE</span><h2 id="modeHeading">TEN CLICKS</h2></div>
+      <div class="round-chip">ROUND <strong id="round">1</strong></div>
+    </div>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-meta"><span>ROUND PROGRESS</span><strong><span id="progressCount">0</span> / <span id="progressTarget">10</span></strong></div>
+      <div class="progress-track" role="progressbar" id="progressBar" aria-label="Round progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="progressFill"></span></div>
+    </div>
+    <div class="feed-heading"><span class="feed-mark"></span><span id="feedLabel">INFINITE BUTTON STREAM</span><span class="feed-line"></span><span class="loaded" id="loadedCount">001</span></div>
+    <div class="button-stream" id="buttonStream" aria-live="polite"></div>
+    <div class="stream-sentinel" id="streamSentinel" aria-hidden="true"></div>
+    <p class="stream-note" id="streamNote">SCROLL TO REVEAL MORE · THE STREAM NEVER ENDS</p>
+  </section>
+  <footer><span>ZYRTHALON</span><i></i><span>NO FINAL DESTINATION</span></footer>
+</main>
+<script src="script.js"></script>
 </body>
 </html>

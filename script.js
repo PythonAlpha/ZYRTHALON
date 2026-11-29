@@ -1,104 +1,132 @@
 (() => {
   'use strict';
-  const MAIN_URL = 'https://infiniteprofile.github.io/ZYRTHALON/';
-  const BATCH_SIZE = 24;
-  const state = { mode: 0, target: 0n, completed: 0n, round: 1n, nextId: 1n, direct: false, loading: false };
-  const $ = (id) => document.getElementById(id);
-  const intro = $('intro'), experience = $('experience'), stream = $('buttonStream'), sentinel = $('streamSentinel');
-  const choices = document.querySelectorAll('.choice');
 
-  function formatBig(value) { return value.toLocaleString('en-US'); }
-  function createButton(id) {
+  // All successful sequences finish at the original ZYRTHALON website.
+  const DESTINATION = 'https://infiniteprofile.github.io/ZYRTHALON/';
+  const INITIAL_BUTTONS = 24;
+  const APPEND_BATCH = 12;
+
+  const intro = document.getElementById('intro');
+  const challenge = document.getElementById('challenge');
+  const universe = document.getElementById('buttonUniverse');
+  const progressArea = document.getElementById('progressArea');
+  const progressTrack = document.getElementById('progressTrack');
+  const progressFill = document.getElementById('progressFill');
+  const progressText = document.getElementById('progressText');
+  const countDisplay = document.getElementById('countDisplay');
+  const modeLabel = document.getElementById('modeLabel');
+  const instruction = document.getElementById('instruction');
+  const loadingEdge = document.getElementById('loadingEdge');
+  const backButton = document.getElementById('backButton');
+
+  let target = 0;
+  let activated = 0;
+  let nextButtonId = 0;
+  let isRedirecting = false;
+  let observer = null;
+
+  function goToDestination() {
+    if (isRedirecting) return;
+    isRedirecting = true;
+    instruction.textContent = 'Sequence complete. Entering ZYRTHALON…';
+    window.location.assign(DESTINATION);
+  }
+
+  function updateProgress() {
+    countDisplay.textContent = activated.toLocaleString('en-US');
+    if (target > 1) {
+      const percent = Math.min(100, (activated / target) * 100);
+      progressFill.style.width = `${percent}%`;
+      progressText.textContent = `${activated.toLocaleString('en-US')} / ${target.toLocaleString('en-US')}`;
+      progressTrack.setAttribute('aria-valuenow', String(activated));
+    }
+  }
+
+  function createButton() {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'like-button';
-    button.dataset.id = id.toString();
-    button.innerHTML = '<span class="like-left"><span class="heart" aria-hidden="true">♥</span><span class="like-text">LIKE</span></span><span class="button-index">#' + formatBig(id) + '</span>';
-    if (state.direct) {
-      button.setAttribute('aria-label', 'Open the ZYRTHALON main website');
-    } else {
-      button.addEventListener('click', () => completeClick(button));
-    }
+    button.className = 'infinite-button';
+    button.dataset.buttonId = String(++nextButtonId);
+    button.textContent = 'ACTIVATE';
+    button.setAttribute('aria-label', `Activate button ${nextButtonId}`);
+    button.addEventListener('click', () => activate(button), { once: true });
     return button;
   }
-  function appendBatch() {
-    if (state.loading) return;
-    state.loading = true;
+
+  function appendButtons(amount) {
+    if (isRedirecting || activated >= target) return;
     const fragment = document.createDocumentFragment();
-    for (let i = 0; i < BATCH_SIZE; i++) {
-      fragment.appendChild(createButton(state.nextId));
-      state.nextId++;
-    }
-    stream.appendChild(fragment);
-    $('loadedCount').textContent = formatBig(state.nextId - 1n).padStart(3, '0');
-    state.loading = false;
+    for (let i = 0; i < amount; i += 1) fragment.appendChild(createButton());
+    universe.appendChild(fragment);
   }
-  function completeClick(button) {
-    if (button.disabled || state.direct) return;
+
+  function activate(button) {
+    if (isRedirecting || button.disabled || activated >= target) return;
     button.disabled = true;
     button.classList.add('used');
-    button.querySelector('.like-text').textContent = 'LIKED';
-    state.completed++;
+    button.textContent = 'ACTIVATED';
+    activated += 1;
     updateProgress();
-    if (state.completed >= state.target) {
-      state.round++;
-      state.completed = 0n;
-      updateRound();
-      const notice = document.createElement('div');
-      notice.className = 'round-notice';
-      notice.textContent = 'ROUND COMPLETE · ROUND ' + formatBig(state.round) + ' BEGINS';
-      stream.insertBefore(notice, stream.firstChild);
-      window.setTimeout(() => notice.remove(), 2200);
+
+    if (activated >= target) {
+      if (observer) observer.disconnect();
+      loadingEdge.hidden = true;
+      goToDestination();
+      return;
+    }
+
+    // Keep a continuous supply of fresh, individually clickable buttons.
+    appendButtons(1);
+  }
+
+  function startMode(selectedTarget) {
+    target = selectedTarget;
+    activated = 0;
+    nextButtonId = 0;
+    isRedirecting = false;
+    universe.replaceChildren();
+    if (observer) observer.disconnect();
+
+    intro.hidden = true;
+    challenge.hidden = false;
+    modeLabel.textContent = `${target.toLocaleString('en-US')} CLICK${target === 1 ? '' : 'S'} SEQUENCE`;
+
+    // The one-click choice has a single direct-entry button and no progress bar.
+    if (target === 1) {
+      progressArea.hidden = true;
+      countDisplay.textContent = '0';
+      instruction.textContent = 'Press the button once to enter ZYRTHALON.';
+      loadingEdge.hidden = true;
+      appendButtons(1);
+      return;
+    }
+
+    progressArea.hidden = false;
+    loadingEdge.hidden = false;
+    instruction.textContent = `Activate any ${target.toLocaleString('en-US')} buttons to enter ZYRTHALON.`;
+    updateProgress();
+    appendButtons(INITIAL_BUTTONS);
+
+    // Pre-render further buttons as the visitor approaches the bottom of the stream.
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) appendButtons(APPEND_BATCH);
+      }, { root: null, rootMargin: '900px 0px', threshold: 0 });
+      observer.observe(loadingEdge);
     }
   }
-  function updateProgress() {
-    const pct = Number((state.completed * 10000n) / state.target) / 100;
-    $('progressCount').textContent = formatBig(state.completed);
-    $('progressFill').style.width = Math.min(100, pct) + '%';
-    $('progressBar').setAttribute('aria-valuenow', String(state.completed));
-  }
-  function updateRound() {
-    $('round').textContent = formatBig(state.round);
-    updateProgress();
-  }
-  function startMode(mode) {
-    state.mode = mode;
-    state.target = BigInt(mode);
-    state.completed = 0n;
-    state.round = 1n;
-    state.nextId = 1n;
-    state.direct = mode === 1;
-    stream.replaceChildren();
-    intro.hidden = true;
-    experience.hidden = false;
-    experience.classList.toggle('direct-mode', state.direct);
-    $('modeHeading').textContent = state.direct ? 'DIRECT LINK' : mode === 10 ? 'TEN CLICKS' : mode === 100 ? 'HUNDRED CLICKS' : 'THOUSAND CLICKS';
-    $('progressWrap').hidden = state.direct;
-    $('progressTarget').textContent = formatBig(state.target);
-    $('progressBar').setAttribute('aria-valuemax', String(mode));
-    $('feedLabel').textContent = state.direct ? 'INFINITE DIRECT LINKS' : 'INFINITE BUTTON STREAM';
-    $('streamNote').textContent = state.direct ? 'EVERY BUTTON OPENS THE MAIN ZYRTHALON WEBSITE' : 'SCROLL TO REVEAL MORE · THE STREAM NEVER ENDS';
-    updateRound();
-    appendBatch();
-    appendBatch();
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }
-  choices.forEach((choice) => choice.addEventListener('click', () => startMode(Number(choice.dataset.mode))));
-  $('back').addEventListener('click', () => {
-    experience.hidden = true;
-    intro.hidden = false;
-    stream.replaceChildren();
-    state.mode = 0;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  document.querySelectorAll('[data-mode]').forEach(choice => {
+    choice.addEventListener('click', () => startMode(Number(choice.dataset.mode)));
   });
-  const observer = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
-    if (entries.some(entry => entry.isIntersecting) && !experience.hidden) appendBatch();
-  }, { rootMargin: '900px 0px' }) : null;
-  if (observer) observer.observe(sentinel);
-  else window.addEventListener('scroll', () => {
-    if (!experience.hidden && sentinel.getBoundingClientRect().top < window.innerHeight + 900) appendBatch();
-  }, { passive: true });
-  stream.addEventListener('click', (event) => {
-    if (state.direct && event.target.closest('.like-button')) window.location.assign(MAIN_URL);
+
+  backButton.addEventListener('click', () => {
+    if (observer) observer.disconnect();
+    target = 0;
+    activated = 0;
+    universe.replaceChildren();
+    challenge.hidden = true;
+    intro.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 })();

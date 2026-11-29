@@ -1,51 +1,63 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050507">
-<meta name="description" content="ZYRTHALON — an endless chain of crimson like buttons.">
-<title>ZYRTHALON — Infinite Button Universe</title>
-<link rel="icon" href="zyrthalon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050507">
+  <meta name="description" content="Choose a click challenge and enter the ZYRTHALON universe.">
+  <title>ZYRTHALON — Infinite Button Universe</title>
+  <link rel="icon" type="image/svg+xml" href="zyrthalon.svg">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="cosmos" aria-hidden="true"></div>
-<header class="topbar">
-  <a class="brand" href="#top" aria-label="ZYRTHALON home"><img src="zyrthalon.svg" alt="" width="30" height="30"><span>ZYRTHALON</span></a>
-  <div class="live"><i></i> INFINITE SYSTEM ONLINE</div>
-</header>
-<main id="top">
-  <section class="intro" id="intro">
-    <div class="eyebrow"><span></span> THE INFINITE BUTTON UNIVERSE</div>
-    <h1>ONE CLICK.<br><em>INFINITE</em> POSSIBILITIES.</h1>
-    <p>Choose your sequence. Enter the chain. There is no final button.</p>
-    <div class="choice-label">SELECT YOUR MODE</div>
-    <div class="choices" role="group" aria-label="Choose button mode">
-      <button class="choice" data-mode="1"><b>01</b><span class="choice-number">1</span><span class="choice-caption">DIRECT LINK</span><small>Every button opens ZYRTHALON</small></button>
-      <button class="choice" data-mode="10"><b>02</b><span class="choice-number">10</span><span class="choice-caption">TEN CLICKS</span><small>Complete 10 clicks per round</small></button>
-      <button class="choice" data-mode="100"><b>03</b><span class="choice-number">100</span><span class="choice-caption">HUNDRED CLICKS</span><small>Complete 100 clicks per round</small></button>
-      <button class="choice" data-mode="1000"><b>04</b><span class="choice-number">1,000</span><span class="choice-caption">THOUSAND CLICKS</span><small>Complete 1,000 clicks per round</small></button>
-    </div>
-  </section>
+  <div class="cosmos" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="ZYRTHALON home">
+      <img src="zyrthalon.svg" alt="" width="30" height="30">
+      <span>ZYRTHALON</span>
+    </a>
+    <div class="live"><i></i> INFINITE ACCESS</div>
+  </header>
 
-  <section class="experience" id="experience" hidden>
-    <div class="experience-head">
-      <button class="back" id="back" type="button" aria-label="Choose another mode">← <span>MODES</span></button>
-      <div class="mode-title"><span class="eyebrow">ACTIVE SEQUENCE</span><h2 id="modeHeading">TEN CLICKS</h2></div>
-      <div class="round-chip">ROUND <strong id="round">1</strong></div>
-    </div>
-    <div class="progress-wrap" id="progressWrap">
-      <div class="progress-meta"><span>ROUND PROGRESS</span><strong><span id="progressCount">0</span> / <span id="progressTarget">10</span></strong></div>
-      <div class="progress-track" role="progressbar" id="progressBar" aria-label="Round progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="progressFill"></span></div>
-    </div>
-    <div class="feed-heading"><span class="feed-mark"></span><span id="feedLabel">INFINITE BUTTON STREAM</span><span class="feed-line"></span><span class="loaded" id="loadedCount">001</span></div>
-    <div class="button-stream" id="buttonStream" aria-live="polite"></div>
-    <div class="stream-sentinel" id="streamSentinel" aria-hidden="true"></div>
-    <p class="stream-note" id="streamNote">SCROLL TO REVEAL MORE · THE STREAM NEVER ENDS</p>
-  </section>
-  <footer><span>ZYRTHALON</span><i></i><span>NO FINAL DESTINATION</span></footer>
-</main>
-<script src="script.js"></script>
+  <main class="shell">
+    <section class="intro" id="intro">
+      <p class="eyebrow">THE INFINITE BUTTON UNIVERSE</p>
+      <h1>Choose your <span>path.</span></h1>
+      <p class="subcopy">Select how many buttons you want to activate before entering the universe.</p>
+      <div class="choices" aria-label="Choose click mode">
+        <button class="choice" type="button" data-mode="1">
+          <span class="choice-number">01</span><strong>1 CLICK</strong><small>Instant entry</small>
+        </button>
+        <button class="choice" type="button" data-mode="10">
+          <span class="choice-number">02</span><strong>10 CLICKS</strong><small>Short sequence</small>
+        </button>
+        <button class="choice" type="button" data-mode="100">
+          <span class="choice-number">03</span><strong>100 CLICKS</strong><small>Extended sequence</small>
+        </button>
+        <button class="choice" type="button" data-mode="1000">
+          <span class="choice-number">04</span><strong>1,000 CLICKS</strong><small>Ultimate sequence</small>
+        </button>
+      </div>
+      <p class="footnote">Every activated button brings you one step closer.</p>
+    </section>
+
+    <section class="challenge" id="challenge" hidden aria-live="polite">
+      <div class="challenge-head">
+        <button class="back" id="backButton" type="button">← <span>Change mode</span></button>
+        <span class="mode-label" id="modeLabel">10-CLICK SEQUENCE</span>
+      </div>
+      <div class="progress-area" id="progressArea">
+        <div class="progress-meta"><span>SEQUENCE PROGRESS</span><strong id="progressText">0 / 10</strong></div>
+        <div class="track" role="progressbar" aria-label="Click progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progressTrack"><div class="fill" id="progressFill"></div></div>
+      </div>
+      <div class="counter-row">
+        <div><span class="counter-caption">ACTIVATED</span><strong id="countDisplay">0</strong></div>
+        <p id="instruction">Activate any button to continue.</p>
+      </div>
+      <div class="button-universe" id="buttonUniverse" aria-label="Infinite button field"></div>
+      <div class="loading-edge" id="loadingEdge"><span></span> MORE BUTTONS MATERIALIZING</div>
+    </section>
+  </main>
+  <script src="script.js"></script>
 </body>
 </html>

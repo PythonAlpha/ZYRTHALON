@@ -2,62 +2,50 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050507">
-  <meta name="description" content="Choose a click challenge and enter the ZYRTHALON universe.">
-  <title>ZYRTHALON — Infinite Button Universe</title>
+  <meta name="description" content="ZYRTHALON — an infinite sequence of identity gates.">
+  <title>ZYRTHALON — Infinite Gates</title>
   <link rel="icon" type="image/svg+xml" href="zyrthalon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="cosmos" aria-hidden="true"></div>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="ZYRTHALON home">
-      <img src="zyrthalon.svg" alt="" width="30" height="30">
-      <span>ZYRTHALON</span>
-    </a>
-    <div class="live"><i></i> INFINITE ACCESS</div>
+    <a class="brand" href="#home" aria-label="ZYRTHALON home"><img src="zyrthalon.svg" alt="" width="28" height="28"><span>ZYRTHALON</span></a>
+    <span class="live"><i></i> INFINITE GATEWAY</span>
   </header>
 
-  <main class="shell">
+  <main id="home">
     <section class="intro" id="intro">
-      <p class="eyebrow">THE INFINITE BUTTON UNIVERSE</p>
-      <h1>Choose your <span>path.</span></h1>
-      <p class="subcopy">Select how many buttons you want to activate before entering the universe.</p>
-      <div class="choices" aria-label="Choose click mode">
-        <button class="choice" type="button" data-mode="1">
-          <span class="choice-number">01</span><strong>1 CLICK</strong><small>Instant entry</small>
-        </button>
-        <button class="choice" type="button" data-mode="10">
-          <span class="choice-number">02</span><strong>10 CLICKS</strong><small>Short sequence</small>
-        </button>
-        <button class="choice" type="button" data-mode="100">
-          <span class="choice-number">03</span><strong>100 CLICKS</strong><small>Extended sequence</small>
-        </button>
-        <button class="choice" type="button" data-mode="1000">
-          <span class="choice-number">04</span><strong>1,000 CLICKS</strong><small>Ultimate sequence</small>
-        </button>
+      <p class="eyebrow">THE INFINITE PROFILE UNIVERSE</p>
+      <h1>Choose your <em>journey.</em></h1>
+      <p class="subtitle">Choose how many infinite collections you want to pass through before entering ZYRTHALON.</p>
+      <div class="choices" aria-label="Choose journey length">
+        <button class="choice" data-count="1"><span class="choice-number">01</span><span class="choice-label">ONE GATE</span><span class="choice-desc">One selection</span><span class="choice-arrow">↗</span></button>
+        <button class="choice" data-count="10"><span class="choice-number">10</span><span class="choice-label">TEN GATES</span><span class="choice-desc">Ten selections</span><span class="choice-arrow">↗</span></button>
+        <button class="choice" data-count="100"><span class="choice-number">100</span><span class="choice-label">ONE HUNDRED GATES</span><span class="choice-desc">One hundred selections</span><span class="choice-arrow">↗</span></button>
+        <button class="choice" data-count="1000"><span class="choice-number">1K</span><span class="choice-label">ONE THOUSAND GATES</span><span class="choice-desc">One thousand selections</span><span class="choice-arrow">↗</span></button>
       </div>
-      <p class="footnote">Every activated button brings you one step closer.</p>
-    </section>
-
-    <section class="challenge" id="challenge" hidden aria-live="polite">
-      <div class="challenge-head">
-        <button class="back" id="backButton" type="button">← <span>Change mode</span></button>
-        <span class="mode-label" id="modeLabel">10-CLICK SEQUENCE</span>
-      </div>
-      <div class="progress-area" id="progressArea">
-        <div class="progress-meta"><span>SEQUENCE PROGRESS</span><strong id="progressText">0 / 10</strong></div>
-        <div class="track" role="progressbar" aria-label="Click progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progressTrack"><div class="fill" id="progressFill"></div></div>
-      </div>
-      <div class="counter-row">
-        <div><span class="counter-caption">ACTIVATED</span><strong id="countDisplay">0</strong></div>
-        <p id="instruction">Activate any button to continue.</p>
-      </div>
-      <div class="button-universe" id="buttonUniverse" aria-label="Infinite button field"></div>
-      <div class="loading-edge" id="loadingEdge"><span></span> MORE BUTTONS MATERIALIZING</div>
+      <p class="footnote">Every collection is endless. Every selection opens the next gate.</p>
     </section>
   </main>
+
+  <section class="journey" id="journey" hidden aria-live="polite">
+    <div class="journey-head">
+      <div><p class="eyebrow" id="journeyMode">INFINITE GATE</p><h2>Choose an <em>identity.</em></h2><p class="subtitle" id="journeyHint">Select any identity to open the next infinite collection.</p></div>
+      <button class="exit" id="exitJourney" type="button">Exit journey</button>
+    </div>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-meta"><span id="progressLabel">PROGRESS</span><strong id="progressCount">0 / 10</strong></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="gate-grid" id="gateGrid"></div>
+    <div class="load-sentinel" id="sentinel" aria-hidden="true"></div>
+    <p class="loading-note" id="loadingNote">THE COLLECTION CONTINUES BEYOND THE HORIZON</p>
+  </section>
+
+  <div class="modal-stack" id="modalStack" aria-live="polite"></div>
   <script src="script.js"></script>
 </body>
 </html>
